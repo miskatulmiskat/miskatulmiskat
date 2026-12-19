@@ -101,7 +101,7 @@ if '/download/*.apk' not in old:
 for f in dist.rglob('*'):
     if f.is_file() and f.suffix.lower() in ('.js', '.json', '.txt') and 'download' not in f.parts:
         t = f.read_text(encoding='utf-8', errors='ignore')
-        nt = t.replace('https://miskatulmiskat.github.io/Study-Cracker/', '/download').replace('https://miskatulmiskat.github.io/Study-Cracker', '/download')
+        nt = t.replace('https://miskatulmiskat-git.github.io/study-cracker-download/', '/download').replace('https://miskatulmiskat-git.github.io/study-cracker-download', '/download')
         if nt != t:
             f.write_text(nt, encoding='utf-8')
 if 'study-cracker-download' not in html:
