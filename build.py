@@ -127,3 +127,97 @@ if 'study-cracker-download' not in html:
 idx.write_text(html, encoding='utf-8')
 print('Built dist:', sorted(os.listdir(dist)))
 print('Download page files:', sorted(str(p.relative_to(dl)) for p in dl.rglob('*') if p.is_file()))
+
+
+# ---- Final design polish ----
+# 1) Homepage: no Featured App section. 2) Hero button is "Download App"
+#    linking to /download. 3) Download page: no top back bar, only a home
+#    icon in the corner and a Back to Homepage button at the very bottom.
+# 4) Study Cracker project card links to /download, not the old GitHub page.
+for f in dist.rglob('*'):
+    if f.is_file() and f.suffix.lower() in ('.js', '.json', '.txt') and 'download' not in f.parts:
+        t = f.read_text(encoding='utf-8', errors='ignore')
+        nt = (t.replace('View Projects', 'Download App')
+                .replace('https://github.com/miskatulmiskat/study-cracker/', '/download')
+                .replace('https://github.com/miskatulmiskat/study-cracker', '/download')
+                .replace('https://miskatulmiskat-git.github.io/study-cracker-download/', '/download')
+                .replace('https://miskatulmiskat-git.github.io/study-cracker-download', '/download'))
+        if nt != t:
+            f.write_text(nt, encoding='utf-8')
+
+home_fix = r'''<script id="mm-home-fixes">
+(function () {
+  function fix() {
+    var featured = document.getElementById('study-cracker-download');
+    if (featured) featured.remove();
+    document.querySelectorAll('a, button').forEach(function (el) {
+      var label = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (label.indexOf('View Projects') === 0 || label.indexOf('Download App') === 0) {
+        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue.indexOf('View Projects') > -1) {
+            node.nodeValue = node.nodeValue.replace('View Projects', 'Download App');
+          }
+        }
+        if (el.tagName === 'A') {
+          el.setAttribute('href', '/download');
+          el.removeAttribute('target');
+        }
+        el.setAttribute('aria-label', 'Download App');
+        el.setAttribute('data-mm-download', '1');
+      }
+      if (el.tagName === 'A') {
+        var href = el.getAttribute('href') || '';
+        var isStudyCrackerCard = el.querySelector('h3') && /Study Cracker/.test(el.textContent || '');
+        if (/github\.com\/miskatulmiskat\/study-cracker/i.test(href) || /study-cracker-download/.test(href) || isStudyCrackerCard) {
+          el.setAttribute('href', '/download');
+          el.removeAttribute('target');
+          el.removeAttribute('rel');
+        }
+      }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-mm-download="1"]');
+    if (el) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.href = '/download';
+    }
+  }, true);
+  fix();
+  new MutationObserver(fix).observe(document.documentElement, {
+    childList: true, subtree: true, characterData: true
+  });
+})();
+</script>'''
+html = idx.read_text(encoding='utf-8', errors='ignore')
+html = re.sub(r'<section id="study-cracker-download".*?</section>', '', html, flags=re.I | re.S)
+html = html.replace('View Projects', 'Download App')
+if 'mm-home-fixes' not in html:
+    html = re.sub(r'</body>', lambda m: home_fix + m.group(0), html, count=1, flags=re.I) if '</body>' in html.lower() else html + home_fix
+idx.write_text(html, encoding='utf-8')
+
+if dpage.exists():
+    d = dpage.read_text(encoding='utf-8', errors='ignore')
+    d = re.sub(r'<div id="sc-topbar".*?</span></div>', '', d, count=1, flags=re.I | re.S)
+    home_icon = '''<style id="sc-chrome-style">
+body{padding-top:64px !important}
+.sc-home{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;z-index:9999;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(30,58,95,.14);box-shadow:0 6px 20px rgba(30,58,95,.14);color:#1e3a5f;text-decoration:none;transition:transform .2s ease,background .2s ease}
+.sc-home:hover{background:#fff;transform:translateY(-1px)}
+.sc-home:focus-visible,.sc-back-home:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:3px}
+.sc-home svg{width:21px;height:21px}
+.sc-back-wrap{display:flex;justify-content:center;padding:10px 20px calc(38px + env(safe-area-inset-bottom))}
+.sc-back-home{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:13px 26px;border-radius:999px;background:#1e3a5f;color:#fff;font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-decoration:none;box-shadow:0 10px 24px rgba(30,58,95,.22);transition:transform .2s ease,background .2s ease}
+.sc-back-home:hover{background:#16304f;transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){.sc-home,.sc-back-home{transition:none}}
+</style>
+<a class="sc-home" href="/" aria-label="Back to homepage" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></a>'''
+    back_button = ('<div class="sc-back-wrap"><a class="sc-back-home" href="/">'
+                   '<span aria-hidden="true">&#8592;</span> Back to Homepage</a></div>')
+    if 'sc-home' not in d:
+        d = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + home_icon, d, count=1, flags=re.I) if re.search(r'<body[^>]*>', d, flags=re.I) else home_icon + d
+        d = re.sub(r'</body>', lambda m: back_button + m.group(0), d, count=1, flags=re.I) if '</body>' in d.lower() else d + back_button
+    dpage.write_text(d, encoding='utf-8')
+print('Final polish applied')
