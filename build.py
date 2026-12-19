@@ -18,7 +18,7 @@ shutil.copyfile('OG_20261219_165831_0000_7_5hht.png', dist / 'og-image.png')
 idx = dist / 'index.html'
 html = idx.read_text(encoding='utf-8', errors='ignore')
 html = html.replace('miskatulmiskat.netlify.app', 'miskatulmiskat.pages.dev')
-html = re.sub(r'<meta[^>]+(?:property|name)=[\"\'](?:og:image(?::[a-z_]+)?|og:url|twitter:image|twitter:card)[^>]*>', '', html, flags=re.I)
+html = re.sub(r'<meta[^>]+(?:property|name)=.?(?:og:image(?::[a-z_]+)?|og:url|twitter:image|twitter:card)[^>]*>', '', html, flags=re.I)
 tags = ('<meta property="og:url" content="https://miskatulmiskat.pages.dev/">\n'
         '<meta property="og:image" content="https://miskatulmiskat.pages.dev/og-image.png">\n'
         '<meta property="og:image:type" content="image/png">\n'
@@ -61,15 +61,15 @@ if dpage.exists():
     elif '</head>' in d.lower():
         d = re.sub(r'</head>', '<title>Study Cracker | Track your time</title></head>', d, count=1, flags=re.I)
     def fix_home(m):
-        tag, href, text = m.group(1), m.group(2), m.group(3)
+        tag, href, text = m.group(1), m.group(2).strip(chr(34) + chr(39)), m.group(3)
         plain = re.sub(r'<[^>]+>', ' ', text).strip().lower()
-        if any(w in plain for w in ('home', 'back', 'biography', 'main site', 'miskatul miskat')) or href.strip() in ('index.html', './index.html', '../index.html', '../', 'https://miskatulmiskat.pages.dev', 'https://miskatulmiskat.pages.dev/'):
-            tag = re.sub(r'href\s*=\s*([\"\'])[^\"\']*\1', 'href="/"', tag, count=1, flags=re.I)
+        if any(w in plain for w in ('home', 'back', 'biography', 'main site', 'miskatul miskat')) or href in ('index.html', './index.html', '../index.html', '../', 'https://miskatulmiskat.pages.dev', 'https://miskatulmiskat.pages.dev/'):
+            tag = re.sub(r'href\s*=\s*[^ >]+', 'href="/"', tag, count=1, flags=re.I)
         return tag + text + '</a>'
-    d = re.sub(r'(<a\b[^>]*href\s*=\s*[\"\']([^\"\']*)[\"\'][^>]*>)(.*?)</a>', fix_home, d, flags=re.I | re.S)
+    d = re.sub(r'(<a\b[^>]*href\s*=\s*([^ >]+)[^>]*>)(.*?)</a>', fix_home, d, flags=re.I | re.S)
     if apk_rel:
-        d = re.sub(r'href\s*=\s*([\"\'])[^\"\']*\.apk[^\"\']*\1', 'href="./' + apk_rel + '" download', d, flags=re.I)
-    has_count = bool(re.search(r'(\d[\d,]*\+?\s*(?:downloads|downloaded)|download[-_ ]?count|downloads?[-_ ]?counter|id=[\"\'][^\"\']*download[^\"\']*count)', d, flags=re.I))
+        d = re.sub(r'href\s*=\s*[^ >]*\.apk[^ >]*', 'href="./' + apk_rel + '" download', d, flags=re.I)
+    has_count = bool(re.search(r'(\d[\d,]*\+?\s*(?:downloads|downloaded)|download[-_ ]?count|downloads?[-_ ]?counter|id=[^ >]*download[^ >]*count)', d, flags=re.I))
     if 'sc-topbar' not in d:
         logo_img = ('<img src="./' + logo_rel + '" alt="Study Cracker logo" style="width:34px;height:34px;border-radius:9px;object-fit:cover">') if logo_rel else '<span style="font-size:24px">&#128218;</span>'
         count_badge = '' if has_count else '<span id="sc-dl-count" style="background:rgba(56,189,248,.15);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap">&#11015; 20+ downloads</span>'
@@ -86,7 +86,7 @@ if dpage.exists():
         if not has_count and apk_rel:
             script = ('<script>(function(){var b=document.getElementById("sc-dl-count");var n=parseInt(localStorage.getItem("scDownloads")||"0",10);'
                       'function show(){if(b)b.innerHTML="&#11015; "+(20+n)+"+ downloads";}show();'
-                      'document.querySelectorAll("a[href$=\\'.apk\\']").forEach(function(a){a.addEventListener("click",function(){n++;localStorage.setItem("scDownloads",String(n));show();});});})();</script>')
+                      'document.querySelectorAll("a[download]").forEach(function(a){a.addEventListener("click",function(){n++;localStorage.setItem("scDownloads",String(n));show();});});})();</script>')
             d = re.sub(r'</body>', lambda m: script + m.group(0), d, count=1, flags=re.I) if '</body>' in d.lower() else d + script
     dpage.write_text(d, encoding='utf-8')
 
@@ -94,7 +94,8 @@ if dpage.exists():
 headers = dist / '_headers'
 old = headers.read_text(encoding='utf-8', errors='ignore') if headers.exists() else ''
 if '/download/*.apk' not in old:
-    headers.write_text(old.rstrip() + '\n\n/download/*.apk\n  Content-Type: application/vnd.android.package-archive\n  Content-Disposition: attachment\n', encoding='utf-8')
+    pad = chr(32) * 2
+    headers.write_text(old.rstrip() + '\n\n/download/*.apk\n' + pad + 'Content-Type: application/vnd.android.package-archive\n' + pad + 'Content-Disposition: attachment\n', encoding='utf-8')
 
 # ---- Professional Study Cracker section on the biography homepage ----
 for f in dist.rglob('*'):
