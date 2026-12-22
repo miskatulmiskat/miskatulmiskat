@@ -1,0 +1,24 @@
+name: tmp-extract-bio
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/tmp-extract-bio.yml"]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and extract
+        run: |
+          curl -L -o /tmp/bio.zip "https://muse.ai/files/1418532864686161/1189512946907123/ku7hi724lkokpdaf213905o6/biography-mcqix-deploy.zip"
+          unzip -o /tmp/bio.zip -d .
+          rm -f .github/workflows/tmp-extract-bio.yml
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add MCQix project to biography website" || echo "nothing"
+          git push
