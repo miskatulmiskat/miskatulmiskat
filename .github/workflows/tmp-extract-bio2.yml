@@ -1,0 +1,24 @@
+name: tmp-extract-bio2
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/tmp-extract-bio2.yml"]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and extract
+        run: |
+          curl -L -o /tmp/bio.zip "https://muse.ai/files/1418532864686161/2184683606269530/zr5h2m83cd5v7sijbldzeusv/biography-mcqix-deploy2.zip"
+          unzip -o /tmp/bio.zip -d .
+          rm -f .github/workflows/tmp-extract-bio2.yml
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Fix biography profile picture and logo" || echo "nothing"
+          git push
