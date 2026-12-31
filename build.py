@@ -352,7 +352,7 @@ body.mm-404-page *{color:#0f2138 !important}
     return '';
   }
   function addGithub() {
-    if (document.querySelector('a[data-mm-github="1"]')) return;
+    if (document.querySelector('a[data-mm-github="connect"]')) { addFooterGithub(); return; }
     var cards = Array.prototype.slice.call(document.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"]'));
     var card = cards.filter(function (a) { return /Visit my/i.test(a.getAttribute('aria-label') || ''); })[0] || cards[0];
     if (card) {
@@ -369,38 +369,53 @@ body.mm-404-page *{color:#0f2138 !important}
         if (a) {
           a.href = GH; a.target = '_blank'; a.rel = 'noopener noreferrer';
           a.setAttribute('aria-label', 'Visit my GitHub');
-          a.setAttribute('data-mm-github', '1');
+          a.setAttribute('data-mm-github', 'connect');
           var svg = a.querySelector('svg');
           if (svg) svg.outerHTML = GH_ICON.replace('<svg', '<svg class="' + (svg.getAttribute('class') || '') + '"');
           box.appendChild(clone);
         }
       }
     }
-    var footer = Array.prototype.slice.call(document.querySelectorAll('a')).filter(function (a) {
-      return (a.textContent || '').trim() === 'Facebook';
-    })[0];
-    if (footer && footer.parentElement && !footer.parentElement.querySelector('a[data-mm-github="1"]')) {
-      var link = footer.cloneNode(true);
+    addFooterGithub();
+  }
+  function addFooterGithub() {
+    if (document.querySelector('a[data-mm-github="footer"]')) return;
+    var heads = document.querySelectorAll('h2');
+    for (var i = 0; i < heads.length; i++) {
+      if ((heads[i].textContent || '').trim() !== 'Follow Me') continue;
+      var box = heads[i].parentElement;
+      var row = box ? box.querySelector('div') : null;
+      var sample = row ? row.querySelector('a') : null;
+      if (!row || !sample) return;
+      var link = sample.cloneNode(true);
+      link.removeAttribute('id');
       link.href = GH; link.target = '_blank'; link.rel = 'noopener noreferrer';
-      link.textContent = 'GitHub';
-      link.setAttribute('data-mm-github', '1');
-      footer.parentElement.appendChild(link);
+      link.setAttribute('aria-label', 'GitHub');
+      link.setAttribute('title', 'GitHub');
+      link.setAttribute('data-mm-github', 'footer');
+      var svg = link.querySelector('svg');
+      if (svg) svg.outerHTML = GH_ICON.replace('<svg', '<svg class="' + (svg.getAttribute('class') || '') + '"');
+      else link.textContent = 'GitHub';
+      row.appendChild(link);
+      return;
     }
   }
   function fix() {
     addDownloadSection();
     document.querySelectorAll('a, button').forEach(function (el) {
       var label = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (/^(Download App|View Projects)/.test(label)) {
-        el.removeAttribute('data-mm-download');
+      if (/^Download App\b/.test(label)) {
         if (el.tagName === 'A') { el.setAttribute('href', '#download-apps'); el.removeAttribute('target'); }
         el.setAttribute('aria-label', 'Download my apps');
         if (!el.dataset.mmDl) {
           el.dataset.mmDl = '1';
           el.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
             var t = document.getElementById('download-apps');
-            if (t) { e.preventDefault(); t.scrollIntoView({behavior: 'smooth'}); }
-          });
+            if (t) t.scrollIntoView({behavior: 'smooth'});
+          }, true);
         }
       }
       if (el.tagName === 'A') {
@@ -414,7 +429,7 @@ body.mm-404-page *{color:#0f2138 !important}
       }
     });
     addGithub();
-    document.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"],a[href*="whatsapp.com"],a[data-mm-github="1"]').forEach(function (a) {
+    document.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"],a[href*="whatsapp.com"],a[data-mm-github="connect"]').forEach(function (a) {
       if (a.dataset.mmLabelled) return;
       var name = socialName(a);
       if (!name || (a.textContent || '').trim()) return;
@@ -430,6 +445,10 @@ body.mm-404-page *{color:#0f2138 !important}
     while ((node = walker.nextNode())) {
       if (node.nodeValue.indexOf('Student | Web Developer | Designer') > -1) {
         node.nodeValue = node.nodeValue.replace('Student | Web Developer | Designer', 'Student | Android & Web App Developer with AI | Designer');
+      }
+      if (/^\s*Web Developer\s*$/.test(node.nodeValue) &&
+          node.parentElement && /Student\s*\|\s*Web Developer\s*\|\s*Designer/.test(node.parentElement.textContent || '')) {
+        node.nodeValue = ' Android & Web App Developer with AI ';
       }
       if (node.nodeValue.indexOf('\u00a9') > -1) {
         node.nodeValue = node.nodeValue.replace(/(\u00a9\s*)\d{4}/, '$1' + year);
