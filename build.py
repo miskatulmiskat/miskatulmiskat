@@ -267,3 +267,190 @@ if idx.exists():
         html = re.sub(r'</body>', lambda m: wa_channel + m.group(0), html, count=1, flags=re.I) if '</body>' in html.lower() else html + wa_channel
         idx.write_text(html, encoding='utf-8')
 print('WhatsApp Channel link added')
+
+
+# ---- Portfolio fixes (2027-01-01): download section, WhatsApp, GitHub,
+# ---- honest skills wording, auto year, labels, mobile overlap, 404 contrast
+mm_fix = r'''<style id="mm-fixes-style">
+#download-apps{padding:64px 20px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#download-apps .mm-wrap{max-width:980px;margin:0 auto}
+#download-apps .mm-eyebrow{margin:0;text-align:center;color:#2563eb;font-weight:700;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+#download-apps h2{margin:6px 0 8px;text-align:center;font-size:34px;line-height:1.15;color:#0f2138}
+#download-apps .mm-sub{margin:0 auto 30px;text-align:center;color:#52657d;font-size:16px;max-width:560px;line-height:1.6}
+#download-apps .mm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+#download-apps .mm-card{background:#fff;border:1px solid #dbe7f5;border-radius:22px;padding:26px 24px;box-shadow:0 14px 36px rgba(37,99,235,.10);display:flex;flex-direction:column;gap:12px}
+#download-apps .mm-head{display:flex;align-items:center;gap:15px}
+#download-apps .mm-icon{width:60px;height:60px;border-radius:16px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;object-fit:cover}
+#download-apps .mm-icon-blockon{background:#171212;color:#ff8a2b}
+#download-apps .mm-icon svg{width:32px;height:32px}
+#download-apps h3{margin:0;font-size:22px;color:#0f2138;line-height:1.2}
+#download-apps .mm-meta{margin:3px 0 0;color:#2563eb;font-size:13px;font-weight:700}
+#download-apps .mm-desc{margin:0;color:#52657d;font-size:15px;line-height:1.65;flex:1}
+#download-apps .mm-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#download-apps .mm-install{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:12px 24px;border-radius:999px;box-shadow:0 10px 24px rgba(37,99,235,.35)}
+#download-apps .mm-install:hover{background:#1d4fd0}
+#download-apps .mm-more{color:#2563eb;text-decoration:none;font-weight:700;font-size:14px}
+.mm-label{display:block;text-align:center;font-size:12px;font-weight:600;margin-top:6px;color:inherit}
+html.dark #download-apps h2,html.dark #download-apps h3{color:#fff}
+html.dark #download-apps .mm-sub,html.dark #download-apps .mm-desc{color:#a9bcd4}
+html.dark #download-apps .mm-card{background:#0a1628;border-color:#1d3352}
+body.mm-404-page{background:#f7faff !important;color:#0f2138 !important}
+body.mm-404-page *{color:#0f2138 !important}
+@media (max-width:640px){
+  #download-apps{padding:48px 16px}
+  #download-apps h2{font-size:28px}
+  body{padding-bottom:72px}
+}
+</style>
+<script id="mm-fixes">
+(function () {
+  var WA = 'https://wa.me/8801788576615';
+  var GH = 'https://github.com/miskatulmiskat';
+  var GH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.27.41.36.77.36 1.55v2.3c0 .3.2.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>';
+  var SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>';
+  function sectionHTML() {
+    return '<div class="mm-wrap">'
+      + '<p class="mm-eyebrow">My Apps</p><h2>Download My Apps</h2>'
+      + '<p class="mm-sub">Free Android apps I built and shipped. Tap Install to download the APK directly.</p>'
+      + '<div class="mm-grid">'
+      + '<article class="mm-card"><div class="mm-head"><span class="mm-icon mm-icon-blockon">' + SHIELD + '</span>'
+      + '<div><h3>BlockOn</h3><p class="mm-meta">v4.36.0 &middot; Android &middot; Free</p></div></div>'
+      + '<p class="mm-desc">App blocker and study timer for students. Focus sessions, Shield routines, tasks and stats — offline, no ads, no account.</p>'
+      + '<div class="mm-actions"><a class="mm-install" href="https://github.com/miskatulmiskat/blockon/releases/latest/download/blockon.apk">Install APK</a>'
+      + '<a class="mm-more" href="https://blockon.pages.dev/" target="_blank" rel="noopener noreferrer">Website</a></div></article>'
+      + '<article class="mm-card"><div class="mm-head"><img class="mm-icon" src="/download/logo.png" alt="Study Cracker logo">'
+      + '<div><h3>Study Cracker</h3><p class="mm-meta">v1.0.0 &middot; 3.0 MB &middot; Android 8.0+</p></div></div>'
+      + '<p class="mm-desc">A simple study time tracker. Plan sessions, track your study time and stay consistent every day.</p>'
+      + '<div class="mm-actions"><a class="mm-install" href="/download/study-cracker.apk" download>Install APK</a>'
+      + '<a class="mm-more" href="/download">Details</a></div></article>'
+      + '</div></div>';
+  }
+  function addDownloadSection() {
+    if (document.getElementById('download-apps')) return;
+    var sec = document.createElement('section');
+    sec.id = 'download-apps';
+    sec.innerHTML = sectionHTML();
+    var heads = document.querySelectorAll('h2');
+    for (var i = 0; i < heads.length; i++) {
+      if (/^Projects$/.test((heads[i].textContent || '').trim())) {
+        var host = heads[i].closest('section') || heads[i].parentElement;
+        if (host && host.parentElement) { host.parentElement.insertBefore(sec, host); return; }
+      }
+    }
+    var main = document.querySelector('main') || document.body;
+    main.appendChild(sec);
+  }
+  function socialName(a) {
+    var s = ((a.getAttribute('aria-label') || '') + ' ' + (a.getAttribute('href') || '')).toLowerCase();
+    if (s.indexOf('facebook') > -1) return 'Facebook';
+    if (s.indexOf('instagram') > -1) return 'Instagram';
+    if (s.indexOf('tiktok') > -1) return 'TikTok';
+    if (s.indexOf('whatsapp') > -1) return 'WhatsApp';
+    if (s.indexOf('github') > -1) return 'GitHub';
+    if (s.indexOf('telegram') > -1) return 'Telegram';
+    if (s.indexOf('hikmah') > -1) return 'Hikmah';
+    return '';
+  }
+  function addGithub() {
+    if (document.querySelector('a[data-mm-github="1"]')) return;
+    var cards = Array.prototype.slice.call(document.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"]'));
+    var card = cards.filter(function (a) { return /Visit my/i.test(a.getAttribute('aria-label') || ''); })[0] || cards[0];
+    if (card) {
+      var node = card, box = card.parentElement;
+      for (var i = 0; i < 4 && box; i++) {
+        if (box.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"]').length >= 2) break;
+        node = box; box = box.parentElement;
+      }
+      if (box) {
+        var clone = node.cloneNode(true);
+        clone.removeAttribute('id');
+        Array.prototype.forEach.call(clone.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+        var a = clone.tagName === 'A' ? clone : clone.querySelector('a');
+        if (a) {
+          a.href = GH; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.setAttribute('aria-label', 'Visit my GitHub');
+          a.setAttribute('data-mm-github', '1');
+          var svg = a.querySelector('svg');
+          if (svg) svg.outerHTML = GH_ICON.replace('<svg', '<svg class="' + (svg.getAttribute('class') || '') + '"');
+          box.appendChild(clone);
+        }
+      }
+    }
+    var footer = Array.prototype.slice.call(document.querySelectorAll('a')).filter(function (a) {
+      return (a.textContent || '').trim() === 'Facebook';
+    })[0];
+    if (footer && footer.parentElement && !footer.parentElement.querySelector('a[data-mm-github="1"]')) {
+      var link = footer.cloneNode(true);
+      link.href = GH; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.textContent = 'GitHub';
+      link.setAttribute('data-mm-github', '1');
+      footer.parentElement.appendChild(link);
+    }
+  }
+  function fix() {
+    addDownloadSection();
+    document.querySelectorAll('a, button').forEach(function (el) {
+      var label = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^(Download App|View Projects)/.test(label)) {
+        el.removeAttribute('data-mm-download');
+        if (el.tagName === 'A') { el.setAttribute('href', '#download-apps'); el.removeAttribute('target'); }
+        el.setAttribute('aria-label', 'Download my apps');
+        if (!el.dataset.mmDl) {
+          el.dataset.mmDl = '1';
+          el.addEventListener('click', function (e) {
+            var t = document.getElementById('download-apps');
+            if (t) { e.preventDefault(); t.scrollIntoView({behavior: 'smooth'}); }
+          });
+        }
+      }
+      if (el.tagName === 'A') {
+        var href = el.getAttribute('href') || '';
+        var hint = ((el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '') + ' ' + label).toLowerCase();
+        if ((href === '#contact' || href === '/#contact') && hint.indexOf('whatsapp') > -1) {
+          el.setAttribute('href', WA);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+      }
+    });
+    addGithub();
+    document.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"],a[href*="whatsapp.com"],a[data-mm-github="1"]').forEach(function (a) {
+      if (a.dataset.mmLabelled) return;
+      var name = socialName(a);
+      if (!name || (a.textContent || '').trim()) return;
+      a.dataset.mmLabelled = '1';
+      var span = document.createElement('span');
+      span.className = 'mm-label';
+      span.textContent = name;
+      a.appendChild(span);
+    });
+    var year = String(new Date().getFullYear());
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue.indexOf('Student | Web Developer | Designer') > -1) {
+        node.nodeValue = node.nodeValue.replace('Student | Web Developer | Designer', 'Student | Android & Web App Developer with AI | Designer');
+      }
+      if (node.nodeValue.indexOf('\u00a9') > -1) {
+        node.nodeValue = node.nodeValue.replace(/(\u00a9\s*)\d{4}/, '$1' + year);
+      }
+    }
+    var bodyText = (document.body.textContent || '').trim();
+    if (bodyText.length < 600 && /(^|\D)404(\D|$)|page not found/i.test(bodyText)) {
+      document.body.classList.add('mm-404-page');
+    }
+  }
+  fix();
+  var timer = null;
+  new MutationObserver(function () {
+    if (timer) return;
+    timer = setTimeout(function () { timer = null; fix(); }, 250);
+  }).observe(document.documentElement, {childList: true, subtree: true});
+})();
+</script>'''
+if idx.exists():
+    html = idx.read_text(encoding='utf-8', errors='ignore')
+    if 'mm-fixes' not in html:
+        html = re.sub(r'</body>', lambda m: mm_fix + m.group(0), html, count=1, flags=re.I) if '</body>' in html.lower() else html + mm_fix
+        idx.write_text(html, encoding='utf-8')
+print('Portfolio fixes injected')
