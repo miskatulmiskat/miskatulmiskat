@@ -494,3 +494,225 @@ if idx.exists():
         html = re.sub(r'</body>', lambda m: mm_fix + m.group(0), html, count=1, flags=re.I) if '</body>' in html.lower() else html + mm_fix
         idx.write_text(html, encoding='utf-8')
 print('Portfolio fixes injected')
+
+
+# ---- Design polish (2027-01-01): connect cards, footer icons, BlockOn
+# ---- project card, download section placement/style, hero subtitle wrap
+mm_design = r'''<style id="mm-design-style">
+/* Connect With Me cards */
+#social a{flex-direction:column !important;gap:10px;min-height:0 !important;padding:18px 12px !important}
+#social a>div:first-child{width:48px !important;height:48px !important;border-radius:14px !important;flex:0 0 auto}
+#social a svg{width:24px !important;height:24px !important;overflow:visible}
+#social .mm-label{margin:0 !important;font-size:13px;font-weight:600;line-height:1.2}
+/* Footer Follow Me: icon circles only */
+footer .mm-label{display:none !important}
+footer a[aria-label]{overflow:hidden}
+/* Hero subtitle: balanced wrap, no awkward break */
+.glow-underline{display:block !important;text-wrap:balance;line-height:1.45}
+.glow-underline .mm-seg{white-space:nowrap}
+@media (max-width:640px){.glow-underline{font-size:15px !important}}
+/* Floating buttons: smaller, less overlap */
+a[aria-label="Contact Miskatul Miskat on WhatsApp"]{width:52px !important;height:52px !important;right:16px !important;bottom:16px !important}
+button[aria-label="Back to top"]{width:40px !important;height:40px !important;right:22px !important;bottom:80px !important}
+/* Download My Apps: site design language */
+#download-apps{background:#f4f8ff;padding:56px 20px}
+#download-apps .mm-eyebrow{color:#1e3a5f}
+#download-apps h2{font-weight:800;letter-spacing:-.02em}
+#download-apps .mm-card{padding:22px;border-radius:18px;box-shadow:0 8px 24px rgba(30,58,95,.07)}
+#download-apps .mm-icon{width:56px;height:56px;border-radius:15px}
+#download-apps .mm-install{display:inline-flex;align-items:center;gap:8px;padding:11px 20px}
+#download-apps .mm-install svg{width:16px;height:16px}
+#download-apps .mm-more{display:inline-flex;align-items:center;padding:10px 18px;border:1.5px solid #c9dcf2;border-radius:999px;color:#1d4fd0;background:#fff}
+#download-apps .mm-more:hover{border-color:#2563eb}
+html.dark #download-apps{background:rgba(255,255,255,.02)}
+html.dark #download-apps .mm-eyebrow{color:#93b8e8}
+html.dark #download-apps .mm-more{background:transparent;border-color:#2a4a73;color:#93b8e8}
+/* Project card additions */
+.mm-proj-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none}
+.mm-proj-btn svg{width:15px;height:15px}
+.mm-proj-primary{background:#2563eb;color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.3)}
+.mm-proj-primary:hover{background:#1d4fd0}
+.mm-proj-outline{border:1.5px solid #c9dcf2;color:#1d4fd0;background:#fff}
+.mm-proj-outline:hover{border-color:#2563eb}
+html.dark .mm-proj-outline{background:transparent;border-color:#2a4a73;color:#93b8e8}
+.mm-sc-banner{display:flex;align-items:center;gap:16px;background:#eef5ff;border:1px solid #dbe7f5;border-radius:16px;padding:20px 22px;margin-bottom:24px}
+.mm-sc-banner img{width:56px;height:56px;border-radius:15px;object-fit:cover;flex:0 0 auto}
+.mm-sc-banner strong{display:block;font-size:19px;color:#0f2138;line-height:1.25}
+.mm-sc-banner span{font-size:14px;color:#52657d}
+html.dark .mm-sc-banner{background:#0a1628;border-color:#1d3352}
+html.dark .mm-sc-banner strong{color:#fff}
+html.dark .mm-sc-banner span{color:#a9bcd4}
+</style>
+<script id="mm-design-fixes">
+(function () {
+  var BLOCKON_ICON = 'https://raw.githubusercontent.com/miskatulmiskat/blockon/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png';
+  var DL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>';
+  var FB_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.32l-.53 3.49h-2.8V24C19.62 23.1 24 18.1 24 12.07Z"/></svg>';
+  var WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>';
+  function nameOf(a) {
+    var s = ((a.getAttribute('aria-label') || '') + ' ' + (a.getAttribute('href') || '')).toLowerCase();
+    if (s.indexOf('facebook') > -1) return 'Facebook';
+    if (s.indexOf('instagram') > -1) return 'Instagram';
+    if (s.indexOf('tiktok') > -1) return 'TikTok';
+    if (s.indexOf('whatsapp') > -1) return 'WhatsApp';
+    if (s.indexOf('github') > -1) return 'GitHub';
+    if (s.indexOf('hikmah') > -1) return 'Hikmah';
+    if (s.indexOf('telegram') > -1) return 'Telegram';
+    return '';
+  }
+  function fixConnect() {
+    document.querySelectorAll('#social a').forEach(function (a) {
+      var name = nameOf(a);
+      if (!name) return;
+      if (!a.querySelector('.mm-label')) {
+        var span = document.createElement('span');
+        span.className = 'mm-label';
+        span.textContent = name;
+        a.appendChild(span);
+      }
+      var tile = a.querySelector('div');
+      if (tile) {
+        if (name === 'WhatsApp') tile.style.background = '#25d366';
+        if (name === 'GitHub') tile.style.background = '#24292f';
+      }
+      if (name === 'Facebook' && !a.dataset.mmFb) {
+        var svg = a.querySelector('svg');
+        if (svg) { a.dataset.mmFb = '1'; svg.outerHTML = FB_SVG; }
+      }
+    });
+  }
+  function fixFooter() {
+    document.querySelectorAll('footer a').forEach(function (a) {
+      a.querySelectorAll('.mm-label').forEach(function (s) { s.remove(); });
+      var name = nameOf(a);
+      if (!name) return;
+      if (!a.getAttribute('title')) a.setAttribute('title', name);
+      if (!a.querySelector('svg')) {
+        a.textContent = '';
+        a.innerHTML = name === 'WhatsApp' ? WA_SVG : '';
+        var svg = a.querySelector('svg');
+        if (svg) { svg.setAttribute('width', '16'); svg.setAttribute('height', '16'); }
+      }
+    });
+    var heads = document.querySelectorAll('footer h2');
+    heads.forEach(function (h) {
+      if ((h.textContent || '').trim() !== 'Quick Links') return;
+      var ul = h.parentElement && h.parentElement.querySelector('ul');
+      if (!ul || ul.querySelector('a[href="#download-apps"]')) return;
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#download-apps';
+      a.textContent = 'Download';
+      var sample = ul.querySelector('a');
+      if (sample) a.className = sample.className;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var t = document.getElementById('download-apps');
+        if (t) t.scrollIntoView({behavior: 'smooth'});
+      });
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  }
+  function blockonCard() {
+    var card = document.createElement('div');
+    card.className = 'group block bg-card rounded-2xl p-6 md:p-8 shadow-card';
+    card.setAttribute('data-mm-blockon-card', '1');
+    card.innerHTML =
+      '<div class="flex items-start justify-between mb-6">'
+      + '<img src="' + BLOCKON_ICON + '" alt="BlockOn app icon" style="width:48px;height:48px;border-radius:12px;object-fit:cover">'
+      + '<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground">Android App</span></div>'
+      + '<div class="flex flex-wrap gap-2 mb-4">'
+      + ['App Blocker', 'Study Timer', 'Offline', 'No Ads'].map(function (t) {
+          return '<span class="text-xs px-2.5 py-1 rounded-full bg-primary/10 text-primary font-medium">' + t + '</span>';
+        }).join('')
+      + '</div>'
+      + '<h3 class="text-xl font-semibold mb-2">BlockOn — App Blocker &amp; Study Timer</h3>'
+      + '<p class="text-muted-foreground leading-relaxed mb-6">Block distracting apps and stay focused with study sessions, Shield routines, tasks and stats. Fully offline — no ads, no account.</p>'
+      + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
+      + '<a class="mm-proj-btn mm-proj-primary" href="https://github.com/miskatulmiskat/blockon/releases/latest/download/blockon.apk">' + DL_SVG + 'Download APK</a>'
+      + '<a class="mm-proj-btn mm-proj-outline" href="https://blockon.pages.dev/" target="_blank" rel="noopener noreferrer">Website</a>'
+      + '</div>';
+    return card;
+  }
+  function fixProjects() {
+    var grid = document.querySelector('#projects .grid');
+    if (!grid) return;
+    if (!grid.querySelector('[data-mm-blockon-card]')) {
+      grid.insertBefore(blockonCard(), grid.firstChild);
+    }
+    grid.querySelectorAll('a').forEach(function (card) {
+      var h3 = card.querySelector('h3');
+      if (!h3 || !/Study Cracker/.test(h3.textContent || '')) return;
+      var iconBox = card.querySelector('div div');
+      if (iconBox && !iconBox.querySelector('img')) {
+        iconBox.innerHTML = '<img src="/download/logo.png" alt="Study Cracker app icon" style="width:48px;height:48px;border-radius:12px;object-fit:cover">';
+        iconBox.style.background = 'transparent';
+      }
+      var pic = card.querySelector('picture');
+      if (pic && !card.querySelector('.mm-sc-banner')) {
+        var banner = document.createElement('div');
+        banner.className = 'mm-sc-banner';
+        banner.innerHTML = '<img src="/download/logo.png" alt="Study Cracker logo">'
+          + '<div><strong>Study Cracker</strong><span>Track your time — study timer, daily goal &amp; streak</span></div>';
+        pic.parentElement.insertBefore(banner, pic);
+        pic.style.display = 'none';
+      }
+    });
+  }
+  function fixDownload() {
+    var sec = document.getElementById('download-apps');
+    if (!sec) return;
+    var contact = document.getElementById('contact');
+    if (contact && contact.parentElement && sec.nextElementSibling !== contact) {
+      contact.parentElement.insertBefore(sec, contact);
+    }
+    sec.querySelectorAll('.mm-card').forEach(function (card) {
+      var title = (card.querySelector('h3') || {}).textContent || '';
+      var meta = card.querySelector('.mm-meta');
+      if (meta) {
+        meta.textContent = /BlockOn/.test(title)
+          ? 'v4.36.0 \u00b7 16.4 MB \u00b7 Android'
+          : 'v1.0.0 \u00b7 3.0 MB \u00b7 Android';
+      }
+      var install = card.querySelector('.mm-install');
+      if (install && !install.querySelector('svg')) {
+        install.innerHTML = DL_SVG + '<span>Install APK</span>';
+      }
+      var more = card.querySelector('.mm-more');
+      if (more) more.textContent = 'Website';
+      if (/BlockOn/.test(title)) {
+        var icon = card.querySelector('.mm-icon');
+        if (icon && icon.tagName !== 'IMG') {
+          var img = document.createElement('img');
+          img.className = 'mm-icon';
+          img.src = BLOCKON_ICON;
+          img.alt = 'BlockOn app icon';
+          icon.parentElement.replaceChild(img, icon);
+        }
+      }
+    });
+  }
+  function fixHero() {
+    var sub = document.querySelector('.glow-underline');
+    if (sub && !sub.querySelector('.mm-seg') && /Android/.test(sub.textContent || '')) {
+      sub.innerHTML = '<span class="mm-seg">Student</span> <span class="text-border">|</span> '
+        + '<span class="mm-seg">Android &amp; Web App Developer with AI</span> <span class="text-border">|</span> '
+        + '<span class="mm-seg">Designer</span>';
+    }
+  }
+  function fix() { fixConnect(); fixFooter(); fixProjects(); fixDownload(); fixHero(); }
+  fix();
+  var timer = null;
+  new MutationObserver(function () {
+    if (timer) return;
+    timer = setTimeout(function () { timer = null; fix(); }, 250);
+  }).observe(document.documentElement, {childList: true, subtree: true});
+})();
+</script>'''
+if idx.exists():
+    html = idx.read_text(encoding='utf-8', errors='ignore')
+    if 'mm-design-fixes' not in html:
+        html = re.sub(r'</body>', lambda m: mm_design + m.group(0), html, count=1, flags=re.I) if '</body>' in html.lower() else html + mm_design
+        idx.write_text(html, encoding='utf-8')
+print('Design polish injected')
