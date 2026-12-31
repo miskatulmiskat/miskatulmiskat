@@ -161,7 +161,7 @@ home_fix = r'''<script id="mm-home-fixes">
           }
         }
         if (el.tagName === 'A') {
-          el.setAttribute('href', '/download');
+          el.setAttribute('href', '#download-apps');
           el.removeAttribute('target');
         }
         el.setAttribute('aria-label', 'Download App');
@@ -183,7 +183,9 @@ home_fix = r'''<script id="mm-home-fixes">
     if (el) {
       e.preventDefault();
       e.stopPropagation();
-      window.location.href = '/download';
+      var t = document.getElementById('download-apps');
+      if (t) { t.scrollIntoView({behavior: 'smooth'}); }
+      else { window.location.href = '/download'; }
     }
   }, true);
   fix();
@@ -459,6 +461,25 @@ body.mm-404-page *{color:#0f2138 !important}
       document.body.classList.add('mm-404-page');
     }
   }
+  function heroDownload(e) {
+    var el = e.target.closest && e.target.closest('a, button');
+    if (!el || el.closest('#download-apps')) return null;
+    var label = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (el.getAttribute('data-mm-download') === '1' || /^Download App\b/.test(label)) return el;
+    return null;
+  }
+  ['pointerdown', 'mousedown'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (heroDownload(e)) e.stopPropagation();
+    }, true);
+  });
+  document.addEventListener('click', function (e) {
+    if (!heroDownload(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var t = document.getElementById('download-apps');
+    if (t) t.scrollIntoView({behavior: 'smooth'});
+  }, true);
   fix();
   var timer = null;
   new MutationObserver(function () {
